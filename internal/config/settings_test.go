@@ -124,6 +124,37 @@ func TestSetSettingValueRejectsInvalidValuesWithoutMutation(t *testing.T) {
 	}
 }
 
+func TestSetSettingValueDurations(t *testing.T) {
+	for _, key := range []string{SELF_UPDATE_TIMEOUT_KEY, USER_CONSENT_LIFE_KEY} {
+		t.Run(key, func(t *testing.T) {
+			for _, test := range []struct {
+				value string
+				want  time.Duration
+			}{
+				{"250ms", 250 * time.Millisecond},
+				{"1h30m", 90 * time.Minute},
+			} {
+				t.Run(test.value, func(t *testing.T) {
+					resetViperForTest(t)
+					require.NoError(t, SetSettingValue(key, test.value))
+					assert.Equal(t, test.want, viper.GetDuration(key))
+				})
+			}
+
+			for _, value := range []string{"5", "2seconds", "0", "0s", "-1s"} {
+				t.Run(value, func(t *testing.T) {
+					resetViperForTest(t)
+					viper.Set(key, time.Minute)
+					err := SetSettingValue(key, value)
+					assert.Equal(t, time.Minute, viper.GetDuration(key))
+					require.ErrorContains(t, err, key)
+					assert.ErrorContains(t, err, value)
+				})
+			}
+		})
+	}
+}
+
 func TestSetSettingValueRejectsUnsupportedKey(t *testing.T) {
 	resetViperForTest(t)
 

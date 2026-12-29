@@ -268,7 +268,13 @@ func setBooleanConfig(key string, value string) error {
 }
 
 func setDurationConfig(key string, value string) error {
-	d, _ := time.ParseDuration(value)
+	d, err := time.ParseDuration(value)
+	if err != nil {
+		return fmt.Errorf("invalid duration for %s: %w", key, err)
+	}
+	if d <= 0 {
+		return fmt.Errorf("%s requires a positive duration, got %q", key, value)
+	}
 	viper.Set(key, d)
 	return nil
 }

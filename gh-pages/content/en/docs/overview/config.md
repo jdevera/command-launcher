@@ -74,10 +74,10 @@ Each extra remote must have a unique name, it is used to identify the command as
 
 ## Change configuration
 
-It is recommended to use the built-in `config` command to change the configuration. For duration type configuration entries, you can use `h`, `m`, and `s` to represent hours, minutes, and seconds, respectively. For example:
+Use the built-in `config` command to change the configuration. Both `self_update_timeout` and `user_consent_life` require a positive duration with units, such as `500ms`, `30s` or `1h30m`. If the command rejects a duration, the previous value stays in effect.
+
+This command sets the consent lifetime to 24 hours.
 
 ```bash
 cola config user_consent_life 24h
 ```
-
-will set the value of `user_consent_life` to 24 hours.
